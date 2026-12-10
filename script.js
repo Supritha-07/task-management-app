@@ -1,70 +1,60 @@
-const API = "https://task-management-app-w7iy.onrender.com/tasks";
 
-async function loadTasks() {
-    const response = await fetch(API);
-    const tasks = await response.json();
+const taskInput = document.getElementById("taskInput");
+const taskList = document.getElementById("taskList");
 
-    const list = document.getElementById("taskList");
-    list.innerHTML = "";
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
-    tasks.forEach(task => {
+function saveTasks() {
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function displayTasks() {
+    taskList.innerHTML = "";
+
+    tasks.forEach((task, index) => {
         const li = document.createElement("li");
-
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = task.completed;
 
         const span = document.createElement("span");
         span.textContent = task.title;
-
         if (task.completed) {
-            span.classList.add("completed");
+            span.style.textDecoration = "line-through";
         }
 
-        checkbox.onchange = async () => {
-            await fetch(`${API}/${task._id}`, {
-                method: "PUT",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({
-                    completed: checkbox.checked
-                })
-            });
-            loadTasks();
+        const completeBtn = document.createElement("button");
+        completeBtn.textContent = task.completed ? "Undo" : "Complete";
+        completeBtn.onclick = () => {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            displayTasks();
         };
 
-        const del = document.createElement("button");
-        del.textContent = "Delete";
-        del.className = "delete-btn";
-
-        del.onclick = async () => {
-            await fetch(`${API}/${task._id}`, {
-                method: "DELETE"
-            });
-            loadTasks();
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.onclick = () => {
+            tasks.splice(index, 1);
+            saveTasks();
+            displayTasks();
         };
 
-        li.append(checkbox, span, del);
-        list.appendChild(li);
+        li.appendChild(span);
+        li.appendChild(completeBtn);
+        li.appendChild(deleteBtn);
+        taskList.appendChild(li);
     });
 }
 
-async function addTask() {
-    const input = document.getElementById("taskInput");
-    const title = input.value.trim();
+function addTask() {
+    const title = taskInput.value.trim();
 
-    if (!title) {
+    if (title === "") {
         alert("Please enter a task!");
         return;
     }
 
-    await fetch(API, {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({title})
-    });
-
-    input.value = "";
-    loadTasks();
+    tasks.push({ title: title, completed: false });
+    saveTasks();
+    taskInput.value = "";
+    displayTasks();
 }
 
-loadTasks();
+displayTasks();
