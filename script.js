@@ -1,4 +1,4 @@
-const API = "http://localhost:5000/tasks";
+const API = "https://task-management-app-w7iy.onrender.com/tasks";
 
 async function loadTasks() {
     const response = await fetch(API);
